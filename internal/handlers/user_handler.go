@@ -6,7 +6,10 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strings"
+	"unicode/utf8"
 
+	"github.com/pabloxt14/go-user-api/internal/models"
 	"github.com/pabloxt14/go-user-api/internal/repositories"
 )
 
@@ -73,4 +76,38 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, destination any) error {
 	}
 
 	return nil
+}
+
+// Valida os dados enviados pelo cliente.
+func validateUser(user userRequest) string {
+	user.FirstName = strings.TrimSpace(user.FirstName)
+	user.LastName = strings.TrimSpace(user.LastName)
+	user.Biography = strings.TrimSpace(user.Biography)
+
+	firstNameLength := utf8.RuneCountInString(user.FirstName)
+	lastNameLength := utf8.RuneCountInString(user.LastName)
+	biographyLength := utf8.RuneCountInString(user.Biography)
+
+	if firstNameLength < 2 || firstNameLength > 20 {
+		return "First name must be between 2 and 20 characters"
+	}
+
+	if lastNameLength < 2 || lastNameLength > 20 {
+		return "Last name must be between 2 and 20 characters"
+	}
+
+	if biographyLength < 0 || biographyLength > 450 {
+		return "Biography must be between 0 and 450 characters"
+	}
+
+	return ""
+}
+
+// Converte o DTO em um modelo User.
+func toUser(request userRequest) models.User {
+	return models.User{
+		FirstName: strings.TrimSpace(request.FirstName),
+		LastName:  strings.TrimSpace(request.LastName),
+		Biography: strings.TrimSpace(request.Biography),
+	}
 }
