@@ -1,1 +1,76 @@
 package handlers
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"log/slog"
+	"net/http"
+
+	"github.com/pabloxt14/go-user-api/internal/repositories"
+)
+
+type UserHandler struct {
+	repository *repositories.UserRepository
+}
+
+func NewUserHandler(repository *repositories.UserRepository) *UserHandler {
+	return &UserHandler{
+		repository: repository,
+	}
+}
+
+// DTO utilizado para receber os dados do usuário.
+type userRequest struct {
+	FirstName string `json:"first_name"`
+	LastName  string `json:"last_name"`
+	Biography string `json:"biography"`
+}
+
+// Estrutura padrão das respostas de erro.
+type Response struct {
+	Data  any    `json:"data,omitempty"`
+	Error string `json:"error,omitempty"`
+}
+
+// Função utilitária para escrever uma resposta JSON.
+func writeJSON(w http.ResponseWriter, status int, resp Response) {
+	w.Header().Set("Content-Type", "application/json")
+
+	data, err := json.Marshal(resp)
+
+	if err != nil {
+		slog.Error("failed marshall json data ", "error", err)
+
+		writeJSON(w, http.StatusInternalServerError, Response{Error: "Error encoding JSON"})
+
+		return
+	}
+
+	w.WriteHeader(status)
+	if _, err := w.Write(data); err != nil {
+		slog.Error("failed to write response to client", "error", err)
+
+		return
+	}
+}
+
+// Decodifica o corpo JSON da requisição.
+func decodeJSON(w http.ResponseWriter, r *http.Request, destination any) error {
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20) // Limita o tamanho do corpo da requisição para 1MB
+
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields() // Garante que não haja campos desconhecidos no JSON
+
+	if err := decoder.Decode(destination); err != nil {
+		slog.Error("failed to decode json data ", "error", err)
+		return err
+	}
+
+	// Impede que a requisição contenha múltiplos objetos JSON.
+	if err := decoder.Decode(&struct{}{}); err != io.EOF {
+		return errors.New("request body must contain only one JSON object")
+	}
+
+	return nil
+}
