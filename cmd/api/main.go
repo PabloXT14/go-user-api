@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/pabloxt14/go-user-api/internal/repositories"
 	"github.com/pabloxt14/go-user-api/internal/routes"
 )
 
@@ -19,9 +20,12 @@ func main() {
 }
 
 func run() error {
+	// REPOSITORY
+	userRepository := repositories.NewUserRepository()
+
 	server := http.Server{
 		Addr:              ":8080",
-		Handler:           routes.Setup(),
+		Handler:           routes.Setup(userRepository),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,

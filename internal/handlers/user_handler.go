@@ -111,3 +111,24 @@ func toUser(request userRequest) models.User {
 		Biography: strings.TrimSpace(request.Biography),
 	}
 }
+
+// USER HANDLER METHODS
+
+// POST /api/users
+func (h *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
+	var request userRequest
+
+	if err := decodeJSON(w, r, &request); err != nil {
+		writeJSON(w, http.StatusBadRequest, Response{Error: "Invalid JSON request body"})
+		return
+	}
+
+	if validationError := validateUser(request); validationError != "" {
+		writeJSON(w, http.StatusBadRequest, Response{Error: validationError})
+		return
+	}
+
+	user := h.repository.Add(toUser(request))
+
+	writeJSON(w, http.StatusCreated, Response{Data: user})
+}
