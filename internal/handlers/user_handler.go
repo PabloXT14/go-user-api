@@ -132,3 +132,10 @@ func (h *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusCreated, Response{Data: user})
 }
+
+// GET /api/users
+func (h *UserHandler) GetAll(w http.ResponseWriter, r *http.Request) {
+	users := h.repository.GetAll()
+
+	writeJSON(w, http.StatusOK, Response{Data: users})
+}
