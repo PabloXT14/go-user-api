@@ -161,3 +161,38 @@ func (h *UserHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, Response{Data: user})
 }
+
+// PUT /api/users/{id}
+
+func (h *UserHandler) Update(w http.ResponseWriter, r *http.Request) {
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, Response{Error: "Invalid user ID"})
+		return
+	}
+
+	var request userRequest
+
+	if err := decodeJSON(w, r, &request); err != nil {
+		writeJSON(w, http.StatusBadRequest, Response{Error: "Invalid JSON request body"})
+		return
+	}
+
+	if validationError := validateUser(request); validationError != "" {
+		writeJSON(w, http.StatusBadRequest, Response{Error: validationError})
+		return
+	}
+
+	user := toUser(request)
+	user.ID = id
+
+	updatedUser, exists := h.repository.Update(id, user)
+
+	if !exists {
+		writeJSON(w, http.StatusNotFound, Response{Error: "User not found"})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, Response{Data: updatedUser})
+}

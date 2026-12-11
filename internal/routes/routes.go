@@ -31,6 +31,7 @@ func Setup(repository *repositories.UserRepository) http.Handler {
 		r.Post("/", userHandler.Create)
 		r.Get("/", userHandler.GetAll)
 		r.Get("/{id}", userHandler.GetByID)
+		r.Put("/{id}", userHandler.Update)
 	})
 
 	// Respostas JSON para rotas e métodos não encontrados.
