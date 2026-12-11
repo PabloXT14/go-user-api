@@ -196,3 +196,22 @@ func (h *UserHandler) Update(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, Response{Data: updatedUser})
 }
+
+// DELETE /api/users/{id}
+func (h *UserHandler) Delete(w http.ResponseWriter, r *http.Request) {
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, Response{Error: "Invalid user ID"})
+		return
+	}
+
+	_, exists := h.repository.Delete(id)
+
+	if !exists {
+		writeJSON(w, http.StatusNotFound, Response{Error: "User not found"})
+		return
+	}
+
+	writeJSON(w, http.StatusNoContent, Response{})
+}
