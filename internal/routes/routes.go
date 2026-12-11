@@ -30,6 +30,7 @@ func Setup(repository *repositories.UserRepository) http.Handler {
 	router.Route("/api/users", func(r chi.Router) {
 		r.Post("/", userHandler.Create)
 		r.Get("/", userHandler.GetAll)
+		r.Get("/{id}", userHandler.GetByID)
 	})
 
 	// Respostas JSON para rotas e métodos não encontrados.

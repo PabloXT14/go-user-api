@@ -9,6 +9,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 	"github.com/pabloxt14/go-user-api/internal/models"
 	"github.com/pabloxt14/go-user-api/internal/repositories"
 )
@@ -138,4 +140,24 @@ func (h *UserHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	users := h.repository.GetAll()
 
 	writeJSON(w, http.StatusOK, Response{Data: users})
+}
+
+// GET /api/users/{id}
+
+func (h *UserHandler) GetByID(w http.ResponseWriter, r *http.Request) {
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, Response{Error: "Invalid user ID"})
+		return
+	}
+
+	user, exists := h.repository.GetByID(id)
+
+	if !exists {
+		writeJSON(w, http.StatusNotFound, Response{Error: "User not found"})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, Response{Data: user})
 }
